@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakeCode編程問答大挑戰</title>
+  <style>
+    /* =========================================
+       賽博龐克霓虹主題變數與基礎設定
+    ========================================= */
+    :root {
+      --bg-dark: #08091a;
+      --bg-deep: #120d2e;
+      --panel-bg: rgba(16, 19, 46, 0.88);
+      --panel-border: rgba(0, 245, 255, 0.35);
+      --cyan: #00f5ff;
+      --magenta: #ff2a85;
+      --purple: #9d4edd;
+      --yellow: #ffe600;
+      --green: #00ff9d;
+      --red: #ff3b5c;
+      --text-main: #f4f7ff;
+      --text-muted: #a6b2d6;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-main: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-main);
+      color: var(--text-main);
+      background: radial-gradient(circle at 20% 15%, #1d1247 0%, var(--bg-deep) 45%, var(--bg-dark) 100%);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* 動態賽博霓虹網格背景 */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cyber-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 133, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      animation: gridDrift 20s linear infinite;
+    }
+
+    .cyber-glow-1, .cyber-glow-2 {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+    }
+
+    .cyber-glow-1 {
+      width: 380px;
+      height: 380px;
+      background: var(--cyan);
+      top: -100px;
+      left: -80px;
+    }
+
+    .cyber-glow-2 {
+      width: 420px;
+      height: 420px;
+      background: var(--magenta);
+      bottom: -120px;
+      right: -80px;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(44px, 44px); }
+    }
+
+    /* 主容器 */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================
+       頂部導覽列
+    ========================================= */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      background: rgba(12, 15, 38, 0.85);
+      border: 1.5px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(157, 78, 221, 0.35));
+      border: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--cyan), #ffffff, var(--magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 18px rgba(0, 245, 255, 0.25);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       通用按鈕樣式
+    ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-family: var(--font-main);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(26, 31, 70, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.65);
+    }
+
+    .btn-magenta {
+      background: linear-gradient(135deg, #ff2a85, #9d4edd);
+      border-color: #ff69b4;
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+    }
+
+    .btn-magenta:hover:not(:disabled) {
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.65);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #00c878, #008f5a);
+      border-color: var(--green);
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e63946, #9b1d30);
+      border-color: var(--red);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.3);
+    }
+
+    .btn-outline {
+      background: rgba(16, 20, 48, 0.75);
+      border-color: rgba(0, 245, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: rgba(0, 245, 255, 0.14);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-lg {
+      padding: 14px 26px;
+      font-size: 1.08rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* 畫面切換 */
+    .view {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片容器 */
+    .card {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(0, 245, 255, 0.05);
+    }
+
+    /* =========================================
+       介面 1A：學生歡迎與姓名輸入頁
+    ========================================= */
+    .entry-card {
+      max-width: 680px;
+      margin: 12px auto 0;
+      text-align: center;
+      padding: 32px 26px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--yellow);
+      background: rgba(255, 230, 0, 0.12);
+      border: 1px solid rgba(255, 230, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .entry-robot-stage {
+      width: 148px;
+      height: 148px;
+      margin: 0 auto 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .entry-platform {
+      position: absolute;
+      bottom: 8px;
+      width: 120px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 245, 255, 0.65), rgba(157, 78, 221, 0.15) 70%, transparent);
+      border: 1.5px solid rgba(0, 245, 255, 0.7);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.5);
+    }
+
+    .entry-robot-svg {
+      position: relative;
+      z-index: 2;
+      animation: heroHover 2.6s ease-in-out infinite;
+    }
+
+    @keyframes heroHover {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    .entry-title {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, var(--cyan), #ffffff, var(--magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .entry-subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 22px;
+    }
+
+    .rules-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .rule-chip {
+      background: rgba(12, 16, 42, 0.85);
+      border: 1px solid rgba(157, 78, 221, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e6ecff;
+    }
+
+    .rule-chip span {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .name-form {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cyber-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: var(--font-main);
+      font-size: 1.05rem;
+      color: #ffffff;
+      background: rgba(8, 11, 28, 0.92);
+      border: 2px solid rgba(0, 245, 255, 0.45);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cyber-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.45);
+    }
+
+    .cyber-input.input-error {
+      border-color: var(--red);
+      box-shadow: 0 0 18px rgba(255, 59, 92, 0.55);
+      animation: shakeX 0.36s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .warning-text {
+      min-height: 24px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ff6b81;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .warning-text.visible {
+      opacity: 1;
+    }
+
+    /* =========================================
+       介面 1B：答題主畫面（左題目、右機械人舞台）
+    ========================================= */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.95fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .quiz-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: rgba(10, 14, 36, 0.9);
+      border: 1px solid rgba(0, 245, 255, 0.4);
+    }
+
+    .pill-score {
+      border-color: rgba(255, 230, 0, 0.6);
+      color: var(--yellow);
+      box-shadow: 0 0 12px rgba(255, 230, 0, 0.2);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      box-shadow: 0 0 12px var(--cyan);
+      transition: width 0.35s ease;
+    }
+
+    /* 每題 25 秒倒數計時器 */
+    .timer-box {
+      background: rgba(8, 12, 34, 0.85);
+      border: 1.5px solid rgba(0, 245, 255, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .timer-box.warn {
+      border-color: var(--yellow);
+      box-shadow: 0 0 16px rgba(255, 230, 0, 0.3);
+    }
+
+    .timer-box.danger {
+      border-color: var(--red);
+      box-shadow: 0 0 20px rgba(255, 59, 92, 0.55);
+      animation: timerPulse 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.015); }
+    }
+
+    .timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .timer-value {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box.warn .timer-value {
+      color: var(--yellow);
+    }
+
+    .timer-box.danger .timer-value {
+      color: var(--red);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f5ff, #00c8ff);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.7);
+      transition: width 0.95s linear, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .timer-box.warn .timer-fill {
+      background: linear-gradient(90deg, #ffe600, #ffae00);
+      box-shadow: 0 0 12px rgba(255, 230, 0, 0.75);
+    }
+
+    .timer-box.danger .timer-fill {
+      background: linear-gradient(90deg, #ff3b5c, #ff0040);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.85);
+    }
+
+    .correct-tag {
+      margin-left: auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #051b11;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
+      flex-shrink: 0;
+    }
+
+    .question-box {
+      background: rgba(8, 11, 30, 0.72);
+      border: 1px solid rgba(157, 78, 221, 0.4);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.6;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 14px 16px;
+      font-family: var(--font-main);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(18, 23, 56, 0.9);
+      border: 1.5px solid rgba(0, 245, 255, 0.3);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: var(--cyan);
+      background: rgba(0, 245, 255, 0.12);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.25);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(0, 245, 255, 0.16);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: rgba(0, 255, 157, 0.2);
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.45);
+      color: #ffffff;
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--green);
+      color: #051b11;
+      border-color: var(--green);
+    }
+
+    .option-btn.wrong {
+      background: rgba(255, 59, 92, 0.22);
+      border-color: var(--red);
+      box-shadow: 0 0 20px rgba(255, 59, 92, 0.45);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .feedback-box.is-correct {
+      background: rgba(0, 255, 157, 0.14);
+      border: 1.5px solid var(--green);
+      color: #b8ffdf;
+    }
+
+    .feedback-box.is-wrong {
+      background: rgba(255, 59, 92, 0.16);
+      border: 1.5px solid var(--red);
+      color: #ffd0d9;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 48px;
+    }
+
+    /* =========================================
+       右側：賽博機械人單槓與迪斯可發電舞台
+    ========================================= */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .arena-box {
+      position: relative;
+      height: 350px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 50% 35%, #1c184d 0%, #0b0d24 72%, #060714 100%);
+      border: 2px solid rgba(0, 245, 255, 0.45);
+      overflow: hidden;
+      box-shadow: inset 0 0 36px rgba(0, 245, 255, 0.18);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .arena-box.disco-active {
+      border-color: var(--yellow);
+      box-shadow: 0 0 32px rgba(255, 42, 133, 0.6), inset 0 0 42px rgba(255, 230, 0, 0.25);
+    }
+
+    /* 迪斯可彩色探照燈 */
+    .spotlights {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .arena-box.disco-active .spotlights {
+      opacity: 1;
+    }
+
+    .beam {
+      position: absolute;
+      top: -20px;
+      width: 110px;
+      height: 420px;
+      transform-origin: top center;
+      filter: blur(10px);
+      mix-blend-mode: screen;
+    }
+
+    .beam-1 {
+      left: 18%;
+      background: linear-gradient(180deg, rgba(0, 245, 255, 0.75), transparent 85%);
+      animation: sweepA 1.1s ease-in-out infinite alternate;
+    }
+
+    .beam-2 {
+      right: 18%;
+      background: linear-gradient(180deg, rgba(255, 42, 133, 0.75), transparent 85%);
+      animation: sweepB 1.0s ease-in-out infinite alternate;
+    }
+
+    .beam-3 {
+      left: 44%;
+      background: linear-gradient(180deg, rgba(255, 230, 0, 0.7), transparent 85%);
+      animation: sweepC 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes sweepA {
+      from { transform: rotate(-32deg); }
+      to { transform: rotate(24deg); }
+    }
+
+    @keyframes sweepB {
+      from { transform: rotate(32deg); }
+      to { transform: rotate(-24deg); }
+    }
+
+    @keyframes sweepC {
+      from { transform: rotate(-16deg); }
+      to { transform: rotate(16deg); }
+    }
+
+    /* 迪斯可閃爍地板 */
+    .disco-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(0, 245, 255, 0.45) 0 36px,
+        rgba(255, 42, 133, 0.45) 36px 72px,
+        rgba(255, 230, 0, 0.45) 72px 108px,
+        rgba(0, 255, 157, 0.45) 108px 144px
+      );
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .arena-box.disco-active .disco-floor {
+      opacity: 0.85;
+      animation: floorFlash 0.4s steps(2) infinite;
+    }
+
+    @keyframes floorFlash {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.6) hue-rotate(45deg); }
+    }
+
+    /* 迪斯可球 */
+    .disco-ball-wrap {
+      position: absolute;
+      top: -110px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      transition: top 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .arena-box.disco-active .disco-ball-wrap {
+      top: 0px;
+    }
+
+    .disco-ball-spin {
+      animation: discoBallPulse 0.8s linear infinite;
+    }
+
+    @keyframes discoBallPulse {
+      0% { filter: drop-shadow(0 0 8px #00f5ff); }
+      50% { filter: drop-shadow(0 0 18px #ff2a85); }
+      100% { filter: drop-shadow(0 0 8px #ffe600); }
+    }
+
+    /* 滿電熱舞倒數徽章 */
+    .disco-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #0b0d24;
+      background: linear-gradient(90deg, var(--yellow), var(--cyan), var(--magenta));
+      box-shadow: 0 0 22px rgba(255, 230, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    .arena-box.disco-active .disco-badge {
+      display: block;
+      animation: badgeBounce 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes badgeBounce {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* 霓虹粒子層 */
+    .spark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkFly 0.85s ease-out forwards;
+    }
+
+    @keyframes sparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.2);
+      }
+    }
+
+    /* SVG 舞台主體 */
+    .arena-svg {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 單槓 3 圈 (1080 度) 旋轉動畫 */
+    #robot-spinner {
+      transform-origin: 0px 0px;
+    }
+
+    #robot-spinner.spinning {
+      animation: spinThreeTimes 1.65s cubic-bezier(0.32, 0.05, 0.22, 1) forwards;
+    }
+
+    @keyframes spinThreeTimes {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(1080deg); }
+    }
+
+    /* 旋轉時的發電能量光環 */
+    #energy-ring {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .arena-box.is-spinning #energy-ring {
+      opacity: 1;
+    }
+
+    /* 待機呼吸微動 */
+    #robot-body-group {
+      transform-origin: 0px 60px;
+      animation: idleSway 2.6s ease-in-out infinite;
+    }
+
+    @keyframes idleSway {
+      0%, 100% { transform: rotate(-1.8deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    /* 迪斯可熱舞狀態：降落至舞台中央並活潑跳舞 */
+    .arena-box.disco-active #robot-stage-mover {
+      transition: transform 0.35s ease;
+      transform: translate(160px, 185px);
+    }
+
+    .arena-box.disco-active #robot-body-group {
+      animation: robotDiscoDance 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes robotDiscoDance {
+      0% { transform: translateY(0px) rotate(-11deg) scale(1.04); }
+      50% { transform: translateY(-14px) rotate(0deg) scale(1.08); }
+      100% { transform: translateY(-2px) rotate(11deg) scale(1.04); }
+    }
+
+    .arena-box.disco-active #arm-left {
+      transform-origin: -24px 66px;
+      animation: waveLeft 0.38s ease-in-out infinite alternate;
+    }
+
+    .arena-box.disco-active #arm-right {
+      transform-origin: 24px 66px;
+      animation: waveRight 0.38s ease-in-out infinite alternate;
+    }
+
+    @keyframes waveLeft {
+      from { transform: rotate(-32deg); }
+      to { transform: rotate(28deg); }
+    }
+
+    @keyframes waveRight {
+      from { transform: rotate(32deg); }
+      to { transform: rotate(-28deg); }
+    }
+
+    /* 機械人下方數據儀表板 */
+    .metrics-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(9, 12, 32, 0.85);
+      border: 1.5px solid rgba(0, 245, 255, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .spin-counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .spin-readout {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 245, 255, 0.6);
+      letter-spacing: 1px;
+    }
+
+    .energy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .energy-percent {
+      color: var(--yellow);
+    }
+
+    .battery-segments {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .battery-seg {
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+
+    .battery-seg.charged {
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+      border-color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.75);
+      transform: scaleY(1.06);
+    }
+
+    .energy-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =========================================
+       介面 1C：結算畫面
+    ========================================= */
+    .result-card {
+      max-width: 720px;
+      margin: 10px auto 0;
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .result-trophy {
+      font-size: 3.4rem;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 18px rgba(255, 230, 0, 0.7));
+    }
+
+    .result-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: var(--cyan);
+    }
+
+    .result-sub {
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-tile {
+      background: rgba(10, 14, 36, 0.85);
+      border: 1.5px solid rgba(0, 245, 255, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px 10px;
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .stat-num.yellow { color: var(--yellow); }
+    .stat-num.magenta { color: var(--magenta); }
+    .stat-num.green { color: var(--green); }
+
+    .stat-name {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       介面 2：教師後台
+    ========================================= */
+    .teacher-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      font-family: var(--font-main);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: rgba(16, 20, 48, 0.8);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(157, 78, 221, 0.35));
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: rgba(8, 11, 28, 0.85);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: rgba(0, 245, 255, 0.12);
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-item {
+      background: rgba(10, 14, 36, 0.88);
+      border: 1px solid rgba(157, 78, 221, 0.4);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-item-body {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .q-item-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .q-item-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .q-item-opts .is-ans {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .q-item-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       自訂彈窗 (Modal) 與提示訊息 (Toast)
+    ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 18, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: #111536;
+      border: 1.5px solid var(--cyan);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 0 36px rgba(0, 245, 255, 0.3);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 200;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(14, 20, 52, 0.96);
+      border: 1.5px solid var(--cyan);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 245, 255, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       響應式設計
+    ========================================= */
+    @media (max-width: 860px) {
+      .quiz-layout {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid,
+      .teacher-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-title {
+        font-size: 1.08rem;
+      }
+      .rules-row,
+      .result-actions,
+      .q-item-opts {
+        grid-template-columns: 1fr;
+      }
+      .entry-title {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 動態賽博背景 -->
+  <div class="cyber-bg" aria-hidden="true">
+    <div class="cyber-grid"></div>
+    <div class="cyber-glow-1"></div>
+    <div class="cyber-glow-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="6" width="16" height="12" rx="4" stroke="#00f5ff" stroke-width="2" fill="rgba(0,245,255,0.18)"/>
+            <circle cx="9.5" cy="11.5" r="1.6" fill="#00f5ff"/>
+            <circle cx="14.5" cy="11.5" r="1.6" fill="#ff2a85"/>
+            <path d="M9 15h6" stroke="#ffe600" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="12" y1="2.5" x2="12" y2="6" stroke="#ffe600" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="2" r="1.4" fill="#ffe600"/>
+          </svg>
+        </div>
+        <div class="brand-title">MakeCode編程問答大挑戰</div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btn-sound-toggle" class="btn btn-outline btn-sm" type="button">🔊 音效：開</button>
+        <button id="btn-back-student" class="btn btn-cyan btn-sm" type="button" style="display: none;">🎮 返回學生介面</button>
+        <button id="btn-teacher-entry" class="btn btn-magenta btn-sm" type="button">🔐 教師後台</button>
+      </div>
+    </header>
+
+    <!-- =====================================
+         畫面 1：學生歡迎與姓名輸入頁
+    ===================================== -->
+    <section id="view-entry" class="view active">
+      <div class="card entry-card">
+        <div class="hero-badge">⚡ 賽博編程發電廠已就緒</div>
+
+        <div class="entry-robot-stage" aria-hidden="true">
+          <div class="entry-platform"></div>
+          <svg class="entry-robot-svg" width="112" height="122" viewBox="-56 0 112 122">
+            <line x1="0" y1="6" x2="0" y2="20" stroke="#ffe600" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="0" cy="6" r="5.5" fill="#ffe600"/>
+            <!-- 頭部 -->
+            <rect x="-32" y="20" width="64" height="38" rx="13" fill="#2563eb" stroke="#00f5ff" stroke-width="2.5"/>
+            <rect x="-24" y="27" width="48" height="22" rx="7" fill="#070a1f"/>
+            <circle cx="-11" cy="37" r="4.2" fill="#00f5ff"/>
+            <circle cx="11" cy="37" r="4.2" fill="#00f5ff"/>
+            <path d="M-7 44 Q0 49 7 44" stroke="#00ff9d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- 身體 -->
+            <rect x="-26" y="61" width="52" height="40" rx="12" fill="#7c3aed" stroke="#ff2a85" stroke-width="2"/>
+            <polygon points="3,68 -7,81 0,81 -4,94 9,78 2,78" fill="#ffe600"/>
+            <!-- 雙手揮舞 -->
+            <line x1="-26" y1="70" x2="-44" y2="54" stroke="#00f5ff" stroke-width="6" stroke-linecap="round"/>
+            <line x1="26" y1="70" x2="44" y2="54" stroke="#00f5ff" stroke-width="6" stroke-linecap="round"/>
+            <!-- 雙腳 -->
+            <line x1="-11" y1="101" x2="-11" y2="114" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="11" y1="101" x2="11" y2="114" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h1 class="entry-title">MakeCode編程問答大挑戰</h1>
+        <p class="entry-subtitle">
+          每題限時 25 秒回答 MakeCode 與 micro:bit 編程題目，讓單槓上的賽博機械人高速旋轉 3 圈發電，<br />
+          集滿 4 格電量即可啟動 4 秒迪斯可霓虹熱舞！
+        </p>
+
+        <div class="rules-row">
+          <div class="rule-chip"><span>⏱️</span>每題 25 秒限時作答</div>
+          <div class="rule-chip"><span>🔄</span>答對 +5 分並旋轉 3 圈</div>
+          <div class="rule-chip"><span>🕺</span>滿 4 格觸發 4 秒熱舞</div>
+        </div>
+
+        <div class="name-form">
+          <input
+            id="student-name-input"
+            class="cyber-input"
+            type="text"
+            maxlength="30"
+            placeholder="請輸入你的姓名..."
+            autocomplete="off"
+          />
+          <div id="entry-warning" class="warning-text">請先輸入你的姓名才能開始遊戲！</div>
+          <button id="btn-start-game" class="btn btn-cyan btn-lg" type="button">🚀 開始遊戲</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         畫面 2：學生答題與機械人發電舞台
+    ===================================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-layout">
+        <!-- 左側：題目面板 -->
+        <div class="card">
+          <div class="quiz-header-bar">
+            <span id="badge-student-name" class="pill">👤 學生：—</span>
+            <span id="badge-progress" class="pill">📘 第 1 / 8 題</span>
+            <span id="badge-score" class="pill pill-score">⭐ 得分：0 分</span>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+
+          <!-- 每題 25 秒倒數計時器 -->
+          <div id="timer-box" class="timer-box" aria-live="polite">
+            <div class="timer-header">
+              <span>⏱ 剩餘時間</span>
+              <span id="timer-text" class="timer-value">25 秒</span>
+            </div>
+            <div class="timer-track">
+              <div id="timer-fill" class="timer-fill"></div>
+            </div>
+          </div>
+
+          <div id="question-text" class="question-box">題目載入中...</div>
+
+          <div id="options-list" class="options-list"></div>
+
+          <div id="feedback-box" class="feedback-box"></div>
+
+          <div class="quiz-footer">
+            <button id="btn-next-question" class="btn btn-magenta btn-lg" type="button" style="display: none;">
+              下一題 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：賽博機械人單槓舞台 -->
+        <div class="card stage-panel">
+          <div id="arena-box" class="arena-box">
+            <!-- 彩色探照燈 -->
+            <div class="spotlights" aria-hidden="true">
+              <div class="beam beam-1"></div>
+              <div class="beam beam-2"></div>
+              <div class="beam beam-3"></div>
+            </div>
+
+            <!-- 迪斯可地板 -->
+            <div class="disco-floor" aria-hidden="true"></div>
+
+            <!-- 迪斯可球 -->
+            <div class="disco-ball-wrap" aria-hidden="true">
+              <svg class="disco-ball-spin" width="66" height="86" viewBox="0 0 66 86">
+                <line x1="33" y1="0" x2="33" y2="24" stroke="#cbd5e1" stroke-width="3"/>
+                <circle cx="33" cy="50" r="26" fill="#e2e8f0" stroke="#00f5ff" stroke-width="2.5"/>
+                <path d="M10 42 H56 M8 50 H58 M10 58 H56" stroke="#64748b" stroke-width="1.5"/>
+                <path d="M23 26 Q18 50 23 74 M33 24 V76 M43 26 Q48 50 43 74" stroke="#64748b" stroke-width="1.5" fill="none"/>
+                <rect x="20" y="36" width="8" height="6" fill="#00f5ff" opacity="0.85"/>
+                <rect x="36" y="44" width="8" height="6" fill="#ff2a85" opacity="0.85"/>
+                <rect x="26" y="54" width="8" height="6" fill="#ffe600" opacity="0.85"/>
+              </svg>
+            </div>
+
+            <!-- 熱舞倒數徽章 -->
+            <div id="disco-badge" class="disco-badge">🕺 滿電熱舞中！剩餘 4 秒</div>
+
+            <!-- 霓虹火花粒子層 -->
+            <div id="spark-layer" class="spark-layer" aria-hidden="true"></div>
+
+            <!-- 單槓與賽博機械人 SVG -->
+            <svg class="arena-svg" viewBox="0 0 320 350" aria-label="賽博機械人單槓舞台">
+              <!-- 單槓左右立柱 -->
+              <rect x="22" y="72" width="12" height="278" rx="6" fill="#334155" stroke="#00f5ff" stroke-width="1.5"/>
+              <rect x="286" y="72" width="12" height="278" rx="6" fill="#334155" stroke="#00f5ff" stroke-width="1.5"/>
+              <!-- 金屬發光單槓橫桿 (y = 84) -->
+              <rect x="20" y="79" width="280" height="10" rx="5" fill="#94a3b8" stroke="#00f5ff" stroke-width="2"/>
+              <line x1="26" y1="84" x2="294" y2="84" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+
+              <!-- 旋轉發電光環 (以單槓中心 160, 84 為圓心) -->
+              <circle
+                id="energy-ring"
+                cx="160"
+                cy="84"
+                r="76"
+                fill="none"
+                stroke="#00f5ff"
+                stroke-width="3.5"
+                stroke-dasharray="14 10"
+              />
+
+              <!-- 機械人定位群組 (預設懸掛於單槓中心 160, 84) -->
+              <g id="robot-stage-mover" transform="translate(160, 84)">
+                <!-- 單槓旋轉軸心 (0, 0) -->
+                <g id="robot-spinner">
+                  <!-- 機械人身體群組 -->
+                  <g id="robot-body-group">
+                    <!-- 左手臂與握把 -->
+                    <g id="arm-left">
+                      <line x1="-22" y1="62" x2="-26" y2="4" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+                      <circle cx="-26" cy="0" r="8" fill="#ffe600" stroke="#0f172a" stroke-width="2"/>
+                    </g>
+                    <!-- 右手臂與握把 -->
+                    <g id="arm-right">
+                      <line x1="22" y1="62" x2="26" y2="4" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+                      <circle cx="26" cy="0" r="8" fill="#ffe600" stroke="#0f172a" stroke-width="2"/>
+                    </g>
+
+                    <!-- 天線 -->
+                    <line x1="0" y1="18" x2="0" y2="30" stroke="#ffe600" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle id="robot-antenna-tip" cx="0" cy="16" r="5" fill="#ffe600"/>
+
+                    <!-- 頭部 -->
+                    <rect x="-29" y="30" width="58" height="36" rx="12" fill="#2563eb" stroke="#00f5ff" stroke-width="2.2"/>
+                    <rect x="-22" y="36" width="44" height="22" rx="7" fill="#070a1f"/>
+                    <!-- 眼睛與表情 -->
+                    <circle id="robot-eye-l" cx="-10" cy="45" r="4" fill="#00f5ff"/>
+                    <circle id="robot-eye-r" cx="10" cy="45" r="4" fill="#00f5ff"/>
+                    <path id="robot-mouth" d="M-7 52 Q0 56 7 52" stroke="#00ff9d" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+
+                    <!-- 身體與核心 -->
+                    <rect x="-24" y="68" width="48" height="44" rx="12" fill="#7c3aed" stroke="#ff2a85" stroke-width="2.2"/>
+                    <rect x="-14" y="76" width="28" height="24" rx="6" fill="#0f172a" stroke="#00f5ff" stroke-width="1.4"/>
+                    <polygon points="2,79 -6,89 0,89 -3,98 7,87 1,87" fill="#ffe600"/>
+
+                    <!-- 雙腳 -->
+                    <line x1="-11" y1="112" x2="-13" y2="138" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+                    <line x1="11" y1="112" x2="13" y2="138" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+                    <rect x="-21" y="135" width="16" height="8" rx="4" fill="#ff2a85"/>
+                    <rect x="5" y="135" width="16" height="8" rx="4" fill="#ff2a85"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 下方累計旋轉次數與發電容量條 -->
+          <div class="metrics-box">
+            <div class="spin-counter-row">
+              <span class="metric-label">🔄 機械人累計旋轉次數</span>
+              <span id="spin-counter" class="spin-readout">0 圈</span>
+            </div>
+
+            <div>
+              <div class="energy-header">
+                <span class="metric-label">⚡ 發電容量條</span>
+                <span id="energy-label" class="energy-percent">0 / 4（0%）</span>
+              </div>
+              <div id="battery-segments" class="battery-segments">
+                <div class="battery-seg"></div>
+                <div class="battery-seg"></div>
+                <div class="battery-seg"></div>
+                <div class="battery-seg"></div>
+              </div>
+            </div>
+
+            <div class="energy-hint">每答對 1 題充能 1 格，集滿 4 格自動觸發 4 秒迪斯可熱舞！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         畫面 3：結算畫面
+    ===================================== -->
+    <section id="view-result" class="view">
+      <div class="card result-card">
+        <div class="result-trophy">🏆</div>
+        <h2 class="result-title">挑戰完成！</h2>
+        <p id="result-sub" class="result-sub">太棒了！你的成績已自動儲存至教師後台。</p>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div id="res-score" class="stat-num yellow">0 分</div>
+            <div class="stat-name">最終得分</div>
+          </div>
+          <div class="stat-tile">
+            <div id="res-correct" class="stat-num green">0 / 8</div>
+            <div class="stat-name">答對題數</div>
+          </div>
+          <div class="stat-tile">
+            <div id="res-spins" class="stat-num">0 圈</div>
+            <div class="stat-name">累計旋轉次數</div>
+          </div>
+          <div class="stat-tile">
+            <div id="res-disco" class="stat-num magenta">0 次</div>
+            <div class="stat-name">迪斯可熱舞次數</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-play-again" class="btn btn-cyan btn-lg" type="button">🔄 再玩一次</button>
+          <button id="btn-switch-student" class="btn btn-magenta btn-lg" type="button">👤 更換學生</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         畫面 4：教師後台
+    ===================================== -->
+    <section id="view-teacher" class="view">
+      <div class="card">
+        <div class="teacher-summary">
+          <div class="stat-tile">
+            <div id="t-stat-participants" class="stat-num">0 人次</div>
+            <div class="stat-name">總參與人次</div>
+          </div>
+          <div class="stat-tile">
+            <div id="t-stat-avg" class="stat-num yellow">0 分</div>
+            <div class="stat-name">平均分數</div>
+          </div>
+          <div class="stat-tile">
+            <div id="t-stat-spins" class="stat-num magenta">0 圈</div>
+            <div class="stat-name">機械人累計總旋轉次數</div>
+          </div>
+          <div class="stat-tile">
+            <div id="t-stat-disco" class="stat-num green">0 次</div>
+            <div class="stat-name">迪斯可熱舞總次數</div>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-tab="records" type="button">📊 學生成績表現</button>
+          <button class="tab-btn" data-tab="questions" type="button">📝 題庫管理</button>
+        </div>
+
+        <!-- 分頁 1：學生成績表現 -->
+        <div id="tab-records" class="tab-panel active">
+          <div class="toolbar">
+            <h3 style="color: var(--cyan);">學生成績與機械人旋轉紀錄</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button id="btn-export-csv" class="btn btn-green btn-sm" type="button">📥 匯出 CSV 成績單</button>
+              <button id="btn-clear-records" class="btn btn-danger btn-sm" type="button">🗑️ 清除所有成績紀錄</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>學生姓名</th>
+                  <th>得分</th>
+                  <th>答對題數</th>
+                  <th>機械人累計旋轉次數</th>
+                  <th>迪斯可熱舞次數</th>
+                  <th>完成時間</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 分頁 2：題庫管理 -->
+        <div id="tab-questions" class="tab-panel">
+          <div class="toolbar">
+            <h3 style="color: var(--cyan);">MakeCode 題庫清單（共 <span id="q-count-label">8</span> 題）</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button id="btn-add-question" class="btn btn-cyan btn-sm" type="button">＋ 新增題目</button>
+              <button id="btn-reset-questions" class="btn btn-outline btn-sm" type="button">♻️ 恢復預設題庫</button>
+            </div>
+          </div>
+
+          <div id="questions-list" class="q-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================
+       彈窗 1：教師密碼驗證
+  ===================================== -->
+  <div id="modal-password" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+    <div class="modal-box">
+      <h3 id="pw-modal-title" class="modal-title">🔐 進入教師後台</h3>
+      <div class="form-group">
+        <label for="teacher-password-input">請輸入教師密碼以查看學生成績及管理題庫：</label>
+        <input
+          id="teacher-password-input"
+          class="cyber-input"
+          type="password"
+          placeholder="請輸入教師密碼"
+          autocomplete="off"
+        />
+      </div>
+      <div id="pw-error-msg" class="warning-text">密碼錯誤，請再試一次！</div>
+      <div class="modal-actions">
+        <button id="btn-pw-cancel" class="btn btn-outline" type="button">取消</button>
+        <button id="btn-pw-confirm" class="btn btn-magenta" type="button">確認進入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       彈窗 2：新增 / 編輯題目
+  ===================================== -->
+  <div id="modal-question" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="q-modal-title">
+    <div class="modal-box">
+      <h3 id="q-modal-title" class="modal-title">＋ 新增題目</h3>
+      <div class="form-group">
+        <label for="q-input-text">題目內容</label>
+        <input id="q-input-text" class="cyber-input" type="text" placeholder="請輸入題目..." />
+      </div>
+      <div class="form-group">
+        <label for="q-input-a">選項 A</label>
+        <input id="q-input-a" class="cyber-input" type="text" placeholder="請輸入選項 A..." />
+      </div>
+      <div class="form-group">
+        <label for="q-input-b">選項 B</label>
+        <input id="q-input-b" class="cyber-input" type="text" placeholder="請輸入選項 B..." />
+      </div>
+      <div class="form-group">
+        <label for="q-input-c">選項 C</label>
+        <input id="q-input-c" class="cyber-input" type="text" placeholder="請輸入選項 C..." />
+      </div>
+      <div class="form-group">
+        <label for="q-input-d">選項 D</label>
+        <input id="q-input-d" class="cyber-input" type="text" placeholder="請輸入選項 D..." />
+      </div>
+      <div class="form-group">
+        <label for="q-input-ans">正確答案</label>
+        <select id="q-input-ans" class="cyber-input">
+          <option value="0">選項 A</option>
+          <option value="1">選項 B</option>
+          <option value="2">選項 C</option>
+          <option value="3">選項 D</option>
+        </select>
+      </div>
+      <div id="q-form-error" class="warning-text">請完整填寫題目與四個選項！</div>
+      <div class="modal-actions">
+        <button id="btn-q-cancel" class="btn btn-outline" type="button">取消</button>
+        <button id="btn-q-save" class="btn btn-cyan" type="button">儲存題目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       彈窗 3：通用確認視窗（取代原生 confirm）
+  ===================================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" style="max-width: 420px;">
+      <h3 id="confirm-title" class="modal-title">⚠️ 確認操作</h3>
+      <p id="confirm-message" style="color: var(--text-main); margin-bottom: 10px;"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" class="btn btn-outline" type="button">取消</button>
+        <button id="btn-confirm-ok" class="btn btn-danger" type="button">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* =========================================
+         1. 安全儲存封裝 (沙盒 iframe 防護)
+      ========================================= */
+      const memoryStore = {};
+      const SafeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        setItem: function (key, value) {
+          memoryStore[key] = String(value);
+          try {
+            window.localStorage.setItem(key, String(value));
+          } catch (e) {
+            // 沙盒環境停用 localStorage 時自動使用記憶體儲存
+          }
+        }
+      };
+
+      /* =========================================
+         2. 安全 Web Audio API 合成音效引擎
+      ========================================= */
+      const SoundEngine = {
+        enabled: true,
+        ctx: null,
+        discoTimer: null,
+
+        getContext: function () {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+              }
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(function () {});
+            }
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        },
+
+        playTone: function (freq, duration, type, volume, delay) {
+          if (!this.enabled) return;
+          try {
+            const ctx = this.getContext();
+            if (!ctx) return;
+            const now = ctx.currentTime + (delay || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(volume || 0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {}
+        },
+
+        playClick: function () {
+          this.playTone(620, 0.06, "triangle", 0.08, 0);
+        },
+
+        playCorrect: function () {
+          this.playTone(523.25, 0.12, "triangle", 0.15, 0);
+          this.playTone(659.25, 0.12, "triangle", 0.15, 0.09);
+          this.playTone(783.99, 0.16, "triangle", 0.16, 0.18);
+          this.playTone(1046.5, 0.28, "sine", 0.16, 0.28);
+        },
+
+        playWrong: function () {
+          this.playTone(240, 0.18, "sawtooth", 0.1, 0);
+          this.playTone(185, 0.26, "sawtooth", 0.1, 0.15);
+        },
+
+        playTick: function () {
+          this.playTone(880, 0.05, "sine", 0.06, 0);
+        },
+
+        playTimeout: function () {
+          this.playTone(330, 0.14, "sawtooth", 0.11, 0);
+          this.playTone(260, 0.14, "sawtooth", 0.11, 0.14);
+          this.playTone(190, 0.3, "sawtooth", 0.12, 0.28);
+        },
+
+        playDisco4Seconds: function () {
+          this.stopDisco();
+          if (!this.enabled) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 587.33];
+          let step = 0;
+          const self = this;
+          const playBeat = function () {
+            if (!self.enabled) return;
+            const n = notes[step % notes.length];
+            self.playTone(n, 0.16, "square", 0.09, 0);
+            self.playTone(n / 2, 0.14, "triangle", 0.11, 0);
+            step += 1;
+          };
+          playBeat();
+          this.discoTimer = setInterval(playBeat, 230);
+          setTimeout(function () {
+            self.stopDisco();
+          }, 3950);
+        },
+
+        stopDisco: function () {
+          if (this.discoTimer) {
+            clearInterval(this.discoTimer);
+            this.discoTimer = null;
+          }
+        }
+      };
+
+      /* =========================================
+         3. 預設 8 題 MakeCode / micro:bit 題庫
+      ========================================= */
+      const STORAGE_KEYS = {
+        QUESTIONS: "makecode_quiz_questions_v4",
+        RECORDS: "makecode_quiz_records_v3"
+      };
+
+      const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+      const DEFAULT_QUESTIONS = [
+        {
+          question: "以下哪一項不是當啟動時會觸發的事件?",
+          options: [
+            "顯示圖示(微笑圖案)",
+            "顯示數字「1」",
+            "play「你好」until done",
+            "servo P2 持續運轉 動力設為 0%"
+          ],
+          answer: 1
+        },
+        {
+          question: "排列當啟動時所觸發的事件的次序。(1) 顯示圖示(微笑圖案) ; (2) servo P2 持續運轉 動力設為 0% ; (3) play「你好」until done",
+          options: [
+            "1 -> 2 -> 3",
+            "1 -> 3 -> 2",
+            "2 -> 1 -> 3",
+            "3 -> 2 -> 1"
+          ],
+          answer: 1
+        },
+        {
+          question: "當按鈕A被按下時, 畫面被清空後, 伺服馬達會有什麼反應?",
+          options: [
+            "servo P2 持續運轉 動力設為 0%",
+            "servo P2 持續運轉 動力設為 10%",
+            "servo P2 持續運轉 動力設為 50%",
+            "servo P2 持續運轉 動力設為 100%"
+          ],
+          answer: 0
+        },
+        {
+          question: "如果不使用循環-「每1秒重複」的指令, 會有什麼後果？",
+          options: [
+            "不能偵測聲音響度",
+            "伺服馬達停止轉動",
+            "伺服馬達會不斷轉動",
+            "偵測聲音響度的指令只會執行一次"
+          ],
+          answer: 3
+        },
+        {
+          question: "我們應該按哪個按鈕令馬達轉動?",
+          options: [
+            "按鈕A",
+            "按鈕B",
+            "按鈕A+B",
+            "重設按鈕"
+          ],
+          answer: 1
+        },
+        {
+          question: "按按鈕B後, 出現了什麼?",
+          options: [
+            "倒數3, 2, 1",
+            "微笑圖案",
+            "倒數3, 2, 1 和 微笑圖案",
+            "什麼也沒有出現"
+          ],
+          answer: 2
+        },
+        {
+          question: "當我們希望「如果聲音大於 30度，馬達就轉動」，應該使用哪一個指令方塊？",
+          options: [
+            "「如果…那麼…」",
+            "「暫停100毫秒」",
+            "「重複無限次」",
+            "「servo P2 停止」"
+          ],
+          answer: 0
+        },
+        {
+          question: "如聲音響度大於30，馬達動力會設為100% ; 但如聲音響度小或等於30, 馬達動力應設為多少?",
+          options: [
+            "90%",
+            "70%",
+            "50%",
+            "10%"
+          ],
+          answer: 3
+        }
+      ];
+
+      function cloneDefaultQuestions() {
+        return DEFAULT_QUESTIONS.map(function (q) {
+          return {
+            question: q.question,
+            options: q.options.slice(),
+            answer: q.answer
+          };
+        });
+      }
+
+      function loadQuestions() {
+        try {
+          const raw = SafeStorage.getItem(STORAGE_KEYS.QUESTIONS);
+          if (!raw) return cloneDefaultQuestions();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        } catch (e) {}
+        return cloneDefaultQuestions();
+      }
+
+      function saveQuestions(list) {
+        try {
+          SafeStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadRecords() {
+        try {
+          const raw = SafeStorage.getItem(STORAGE_KEYS.RECORDS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRecords(list) {
+        try {
+          SafeStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      /* =========================================
+         4. 應用程式狀態與 DOM 參考
+      ========================================= */
+      const state = {
+        questions: loadQuestions(),
+        studentName: "",
+        currentIndex: 0,
+        score: 0,
+        correctCount: 0,
+        totalSpins: 0,
+        energy: 0,
+        discoCount: 0,
+        answeredCurrent: false,
+        isDiscoRunning: false,
+        timeLeft: 25,
+        questionTimer: null,
+        editingIndex: -1,
+        stageTimers: [],
+        discoInterval: null,
+        confirmCallback: null,
+        toastTimer: null
+      };
+
+      const dom = {
+        views: {
+          entry: document.getElementById("view-entry"),
+          quiz: document.getElementById("view-quiz"),
+          result: document.getElementById("view-result"),
+          teacher: document.getElementById("view-teacher")
+        },
+        btnSoundToggle: document.getElementById("btn-sound-toggle"),
+        btnBackStudent: document.getElementById("btn-back-student"),
+        btnTeacherEntry: document.getElementById("btn-teacher-entry"),
+
+        // 歡迎頁
+        nameInput: document.getElementById("student-name-input"),
+        entryWarning: document.getElementById("entry-warning"),
+        btnStartGame: document.getElementById("btn-start-game"),
+
+        // 答題頁
+        badgeStudentName: document.getElementById("badge-student-name"),
+        badgeProgress: document.getElementById("badge-progress"),
+        badgeScore: document.getElementById("badge-score"),
+        progressFill: document.getElementById("progress-fill"),
+        timerBox: document.getElementById("timer-box"),
+        timerText: document.getElementById("timer-text"),
+        timerFill: document.getElementById("timer-fill"),
+        questionText: document.getElementById("question-text"),
+        optionsList: document.getElementById("options-list"),
+        feedbackBox: document.getElementById("feedback-box"),
+        btnNextQuestion: document.getElementById("btn-next-question"),
+
+        // 機械人舞台
+        arenaBox: document.getElementById("arena-box"),
+        robotSpinner: document.getElementById("robot-spinner"),
+        robotEyeL: document.getElementById("robot-eye-l"),
+        robotEyeR: document.getElementById("robot-eye-r"),
+        robotMouth: document.getElementById("robot-mouth"),
+        discoBadge: document.getElementById("disco-badge"),
+        sparkLayer: document.getElementById("spark-layer"),
+        spinCounter: document.getElementById("spin-counter"),
+        energyLabel: document.getElementById("energy-label"),
+        batterySegments: document.querySelectorAll("#battery-segments .battery-seg"),
+
+        // 結算頁
+        resultSub: document.getElementById("result-sub"),
+        resScore: document.getElementById("res-score"),
+        resCorrect: document.getElementById("res-correct"),
+        resSpins: document.getElementById("res-spins"),
+        resDisco: document.getElementById("res-disco"),
+        btnPlayAgain: document.getElementById("btn-play-again"),
+        btnSwitchStudent: document.getElementById("btn-switch-student"),
+
+        // 教師後台
+        tStatParticipants: document.getElementById("t-stat-participants"),
+        tStatAvg: document.getElementById("t-stat-avg"),
+        tStatSpins: document.getElementById("t-stat-spins"),
+        tStatDisco: document.getElementById("t-stat-disco"),
+        tabBtns: document.querySelectorAll(".tab-btn"),
+        tabRecords: document.getElementById("tab-records"),
+        tabQuestions: document.getElementById("tab-questions"),
+        recordsTbody: document.getElementById("records-tbody"),
+        btnExportCsv: document.getElementById("btn-export-csv"),
+        btnClearRecords: document.getElementById("btn-clear-records"),
+        qCountLabel: document.getElementById("q-count-label"),
+        questionsList: document.getElementById("questions-list"),
+        btnAddQuestion: document.getElementById("btn-add-question"),
+        btnResetQuestions: document.getElementById("btn-reset-questions"),
+
+        // 彈窗
+        modalPassword: document.getElementById("modal-password"),
+        teacherPwInput: document.getElementById("teacher-password-input"),
+        pwErrorMsg: document.getElementById("pw-error-msg"),
+        btnPwCancel: document.getElementById("btn-pw-cancel"),
+        btnPwConfirm: document.getElementById("btn-pw-confirm"),
+
+        modalQuestion: document.getElementById("modal-question"),
+        qModalTitle: document.getElementById("q-modal-title"),
+        qInputText: document.getElementById("q-input-text"),
+        qInputA: document.getElementById("q-input-a"),
+        qInputB: document.getElementById("q-input-b"),
+        qInputC: document.getElementById("q-input-c"),
+        qInputD: document.getElementById("q-input-d"),
+        qInputAns: document.getElementById("q-input-ans"),
+        qFormError: document.getElementById("q-form-error"),
+        btnQCancel: document.getElementById("btn-q-cancel"),
+        btnQSave: document.getElementById("btn-q-save"),
+
+        modalConfirm: document.getElementById("modal-confirm"),
+        confirmMessage: document.getElementById("confirm-message"),
+        btnConfirmCancel: document.getElementById("btn-confirm-cancel"),
+        btnConfirmOk: document.getElementById("btn-confirm-ok"),
+
+        toast: document.getElementById("toast")
+      };
+
+      /* =========================================
+         5. 通用 UI 工具函式
+      ========================================= */
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          dom.toast.classList.remove("show");
+        }, 2800);
+      }
+
+      function switchView(viewName) {
+        Object.keys(dom.views).forEach(function (key) {
+          dom.views[key].classList.toggle("active", key === viewName);
+        });
+        const isTeacher = viewName === "teacher";
+        dom.btnBackStudent.style.display = isTeacher ? "inline-flex" : "none";
+        dom.btnTeacherEntry.style.display = isTeacher ? "none" : "inline-flex";
+      }
+
+      function setRobotExpression(mode) {
+        if (mode === "happy") {
+          dom.robotEyeL.setAttribute("fill", "#00ff9d");
+          dom.robotEyeR.setAttribute("fill", "#00ff9d");
+          dom.robotMouth.setAttribute("d", "M-9 51 Q0 59 9 51");
+          dom.robotMouth.setAttribute("stroke", "#00ff9d");
+        } else if (mode === "disco") {
+          dom.robotEyeL.setAttribute("fill", "#ffe600");
+          dom.robotEyeR.setAttribute("fill", "#ff2a85");
+          dom.robotMouth.setAttribute("d", "M-9 50 Q0 60 9 50");
+          dom.robotMouth.setAttribute("stroke", "#ffe600");
+        } else if (mode === "sad") {
+          dom.robotEyeL.setAttribute("fill", "#ff3b5c");
+          dom.robotEyeR.setAttribute("fill", "#ff3b5c");
+          dom.robotMouth.setAttribute("d", "M-7 56 Q0 50 7 56");
+          dom.robotMouth.setAttribute("stroke", "#ff3b5c");
+        } else {
+          dom.robotEyeL.setAttribute("fill", "#00f5ff");
+          dom.robotEyeR.setAttribute("fill", "#00f5ff");
+          dom.robotMouth.setAttribute("d", "M-7 52 Q0 56 7 52");
+          dom.robotMouth.setAttribute("stroke", "#00ff9d");
+        }
+      }
+
+      function clearStageAnimations() {
+        stopQuestionTimer();
+        state.stageTimers.forEach(function (id) {
+          clearTimeout(id);
+        });
+        state.stageTimers = [];
+        if (state.discoInterval) {
+          clearInterval(state.discoInterval);
+          state.discoInterval = null;
+        }
+        state.isDiscoRunning = false;
+        SoundEngine.stopDisco();
+        dom.arenaBox.classList.remove("disco-active", "is-spinning");
+        dom.robotSpinner.classList.remove("spinning");
+        dom.sparkLayer.innerHTML = "";
+        setRobotExpression("normal");
+      }
+
+      function spawnNeonSparks(count) {
+        const colors = ["#00f5ff", "#ff2a85", "#ffe600", "#00ff9d", "#9d4edd"];
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement("div");
+          spark.className = "spark";
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 45 + Math.random() * 95;
+          spark.style.left = "50%";
+          spark.style.top = "28%";
+          spark.style.background = color;
+          spark.style.boxShadow = "0 0 10px " + color;
+          spark.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          spark.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+          dom.sparkLayer.appendChild(spark);
+          setTimeout(function () {
+            if (spark.parentNode) spark.parentNode.removeChild(spark);
+          }, 900);
+        }
+      }
+
+      function renderRobotMetrics() {
+        dom.spinCounter.textContent = state.totalSpins + " 圈";
+        const pct = state.energy * 25;
+        dom.energyLabel.textContent = state.energy + " / 4（" + pct + "%）";
+        dom.batterySegments.forEach(function (seg, idx) {
+          seg.classList.toggle("charged", idx < state.energy);
+        });
+      }
+
+      /* =========================================
+         5B. 每題 25 秒倒數計時器控制
+      ========================================= */
+      function stopQuestionTimer() {
+        if (state.questionTimer) {
+          clearInterval(state.questionTimer);
+          state.questionTimer = null;
+        }
+      }
+
+      function updateTimerUI() {
+        dom.timerText.textContent = state.timeLeft + " 秒";
+        const pct = Math.max(0, (state.timeLeft / 25) * 100);
+        dom.timerFill.style.width = pct + "%";
+
+        dom.timerBox.classList.remove("warn", "danger");
+        if (state.timeLeft <= 5) {
+          dom.timerBox.classList.add("danger");
+        } else if (state.timeLeft <= 10) {
+          dom.timerBox.classList.add("warn");
+        }
+      }
+
+      function startQuestionTimer() {
+        stopQuestionTimer();
+        state.timeLeft = 25;
+        dom.timerFill.style.transition = "none";
+        updateTimerUI();
+        void dom.timerFill.offsetWidth;
+        dom.timerFill.style.transition = "width 0.95s linear, background 0.25s ease, box-shadow 0.25s ease";
+
+        state.questionTimer = setInterval(function () {
+          if (state.answeredCurrent) {
+            stopQuestionTimer();
+            return;
+          }
+          state.timeLeft -= 1;
+          updateTimerUI();
+
+          if (state.timeLeft > 0 && state.timeLeft <= 5) {
+            SoundEngine.playTick();
+          }
+
+          if (state.timeLeft <= 0) {
+            stopQuestionTimer();
+            handleTimeout();
+          }
+        }, 1000);
+      }
+
+      function handleTimeout() {
+        if (state.answeredCurrent) return;
+        state.answeredCurrent = true;
+
+        const q = state.questions[state.currentIndex];
+        const correctIdx = Number(q.answer);
+        const buttons = dom.optionsList.querySelectorAll(".option-btn");
+
+        buttons.forEach(function (btn) {
+          btn.disabled = true;
+        });
+
+        if (buttons[correctIdx]) {
+          buttons[correctIdx].classList.add("correct");
+          const tag = document.createElement("span");
+          tag.className = "correct-tag";
+          tag.textContent = "正確答案";
+          buttons[correctIdx].appendChild(tag);
+        }
+
+        SoundEngine.playTimeout();
+        setRobotExpression("sad");
+
+        dom.feedbackBox.className = "feedback-box show is-wrong";
+        dom.feedbackBox.textContent =
+          "⏰ 時間到！你未能在 25 秒內作答，正確答案是：" +
+          OPTION_LETTERS[correctIdx] +
+          ". " +
+          q.options[correctIdx];
+
+        const isLast = state.currentIndex >= state.questions.length - 1;
+        dom.btnNextQuestion.style.display = "inline-flex";
+        dom.btnNextQuestion.disabled = false;
+        dom.btnNextQuestion.textContent = isLast ? "查看最終成績 →" : "下一題 →";
+      }
+
+      /* =========================================
+         6. 機械人單槓 3 圈旋轉發電與 4 秒迪斯可熱舞
+      ========================================= */
+      function triggerSpinAndEnergy() {
+        state.totalSpins += 3;
+        state.energy = Math.min(4, state.energy + 1);
+        renderRobotMetrics();
+
+        SoundEngine.playCorrect();
+        setRobotExpression("happy");
+        spawnNeonSparks(18);
+
+        dom.arenaBox.classList.add("is-spinning");
+        dom.robotSpinner.classList.remove("spinning");
+        void dom.robotSpinner.offsetWidth;
+        dom.robotSpinner.classList.add("spinning");
+
+        const spinEndTimer = setTimeout(function () {
+          dom.arenaBox.classList.remove("is-spinning");
+          dom.robotSpinner.classList.remove("spinning");
+
+          if (state.energy >= 4) {
+            triggerDiscoDance();
+          } else {
+            setRobotExpression("normal");
+          }
+        }, 1680);
+
+        state.stageTimers.push(spinEndTimer);
+      }
+
+      function triggerDiscoDance() {
+        state.isDiscoRunning = true;
+        state.discoCount += 1;
+        dom.arenaBox.classList.add("disco-active");
+        setRobotExpression("disco");
+
+        let secondsLeft = 4;
+        dom.discoBadge.textContent = "🕺 滿電熱舞中！剩餘 " + secondsLeft + " 秒";
+        SoundEngine.playDisco4Seconds();
+        spawnNeonSparks(22);
+
+        state.discoInterval = setInterval(function () {
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            dom.discoBadge.textContent = "🕺 滿電熱舞中！剩餘 " + secondsLeft + " 秒";
+            spawnNeonSparks(12);
+          }
+        }, 1000);
+
+        // 精準 4 秒後結束熱舞，回到單槓並將電量歸零（保留分數與累計旋轉次數）
+        const endDiscoTimer = setTimeout(function () {
+          if (state.discoInterval) {
+            clearInterval(state.discoInterval);
+            state.discoInterval = null;
+          }
+          state.isDiscoRunning = false;
+          dom.arenaBox.classList.remove("disco-active");
+          SoundEngine.stopDisco();
+          setRobotExpression("normal");
+
+          state.energy = 0;
+          renderRobotMetrics();
+
+          const isLast = state.currentIndex >= state.questions.length - 1;
+          dom.btnNextQuestion.disabled = false;
+          dom.btnNextQuestion.textContent = isLast ? "查看成績 →" : "下一題 →";
+          showToast("⚡ 熱舞結束！發電容量已重置，繼續答題集電吧！");
+        }, 4000);
+
+        state.stageTimers.push(endDiscoTimer);
+      }
+
+      /* =========================================
+         7. 學生答題流程
+      ========================================= */
+      function startGame() {
+        const name = dom.nameInput.value.trim();
+        if (!name) {
+          dom.entryWarning.classList.add("visible");
+          dom.nameInput.classList.remove("input-error");
+          void dom.nameInput.offsetWidth;
+          dom.nameInput.classList.add("input-error");
+          dom.nameInput.focus();
+          SoundEngine.playWrong();
+          return;
+        }
+
+        state.questions = loadQuestions();
+        if (state.questions.length === 0) {
+          showToast("⚠️ 目前題庫沒有題目，請先於教師後台新增題目！");
+          return;
+        }
+
+        SoundEngine.playClick();
+        clearStageAnimations();
+
+        state.studentName = name;
+        state.currentIndex = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.totalSpins = 0;
+        state.energy = 0;
+        state.discoCount = 0;
+        state.answeredCurrent = false;
+
+        dom.entryWarning.classList.remove("visible");
+        dom.nameInput.classList.remove("input-error");
+
+        renderRobotMetrics();
+        renderQuestion();
+        switchView("quiz");
+      }
+
+      function renderQuestion() {
+        const total = state.questions.length;
+        const q = state.questions[state.currentIndex];
+        state.answeredCurrent = false;
+        setRobotExpression("normal");
+
+        dom.badgeStudentName.textContent = "👤 學生：" + state.studentName;
+        dom.badgeProgress.textContent = "📘 第 " + (state.currentIndex + 1) + " / " + total + " 題";
+        dom.badgeScore.textContent = "⭐ 得分：" + state.score + " 分";
+        dom.progressFill.style.width = ((state.currentIndex + 1) / total) * 100 + "%";
+
+        dom.questionText.textContent = (state.currentIndex + 1) + ". " + q.question;
+        dom.feedbackBox.className = "feedback-box";
+        dom.feedbackBox.textContent = "";
+        dom.btnNextQuestion.style.display = "none";
+        dom.btnNextQuestion.disabled = false;
+
+        dom.optionsList.innerHTML = "";
+        q.options.forEach(function (optText, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const letterSpan = document.createElement("span");
+          letterSpan.className = "opt-letter";
+          letterSpan.textContent = OPTION_LETTERS[idx];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(letterSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", function () {
+            handleAnswer(idx);
+          });
+          dom.optionsList.appendChild(btn);
+        });
+
+        startQuestionTimer();
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (state.answeredCurrent) return;
+        state.answeredCurrent = true;
+        stopQuestionTimer();
+
+        const q = state.questions[state.currentIndex];
+        const correctIdx = Number(q.answer);
+        const buttons = dom.optionsList.querySelectorAll(".option-btn");
+
+        // 立即鎖定所有選項，每題只能作答一次
+        buttons.forEach(function (btn) {
+          btn.disabled = true;
+        });
+
+        let willTriggerDisco = false;
+
+        if (selectedIdx === correctIdx) {
+          buttons[selectedIdx].classList.add("correct");
+          state.score += 5;
+          state.correctCount += 1;
+          dom.badgeScore.textContent = "⭐ 得分：" + state.score + " 分";
+
+          willTriggerDisco = state.energy + 1 >= 4;
+          dom.feedbackBox.className = "feedback-box show is-correct";
+          dom.feedbackBox.textContent = willTriggerDisco
+            ? "⚡ 答對了！獲得 5 分，機械人旋轉 3 圈發電並即將啟動 4 秒迪斯可熱舞！"
+            : "⚡ 答對了！獲得 5 分，機械人旋轉 3 圈發電中！";
+
+          triggerSpinAndEnergy();
+        } else {
+          buttons[selectedIdx].classList.add("wrong");
+          if (buttons[correctIdx]) {
+            buttons[correctIdx].classList.add("correct");
+            const tag = document.createElement("span");
+            tag.className = "correct-tag";
+            tag.textContent = "正確答案";
+            buttons[correctIdx].appendChild(tag);
+          }
+          SoundEngine.playWrong();
+          setRobotExpression("sad");
+          dom.feedbackBox.className = "feedback-box show is-wrong";
+          dom.feedbackBox.textContent =
+            "❌ 答錯了！正確答案是：" + OPTION_LETTERS[correctIdx] + ". " + q.options[correctIdx];
+        }
+
+        const isLast = state.currentIndex >= state.questions.length - 1;
+        dom.btnNextQuestion.style.display = "inline-flex";
+        if (willTriggerDisco) {
+          dom.btnNextQuestion.disabled = true;
+          dom.btnNextQuestion.textContent = "⚡ 滿電迪斯可熱舞中...";
+        } else {
+          dom.btnNextQuestion.disabled = false;
+          dom.btnNextQuestion.textContent = isLast ? "查看最終成績 →" : "下一題 →";
+        }
+      }
+
+      function finishGame() {
+        clearStageAnimations();
+        const total = state.questions.length;
+        const now = new Date();
+        const timestamp =
+          now.getFullYear() +
+          "/" +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          "/" +
+          String(now.getDate()).padStart(2, "0") +
+          " " +
+          String(now.getHours()).padStart(2, "0") +
+          ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        const records = loadRecords();
+        records.unshift({
+          name: state.studentName,
+          score: state.score,
+          maxScore: total * 5,
+          correctCount: state.correctCount,
+          totalQuestions: total,
+          totalSpins: state.totalSpins,
+          discoCount: state.discoCount,
+          timestamp: timestamp
+        });
+        saveRecords(records);
+
+        dom.resultSub.textContent = "恭喜 " + state.studentName + " 完成 MakeCode編程問答大挑戰！成績已自動儲存。";
+        dom.resScore.textContent = state.score + " 分";
+        dom.resCorrect.textContent = state.correctCount + " / " + total;
+        dom.resSpins.textContent = state.totalSpins + " 圈";
+        dom.resDisco.textContent = state.discoCount + " 次";
+
+        SoundEngine.playCorrect();
+        switchView("result");
+      }
+
+      /* =========================================
+         8. 教師後台（成績統計、CSV 匯出、題庫管理）
+      ========================================= */
+      function renderTeacherDashboard() {
+        renderRecordsTab();
+        renderQuestionsTab();
+      }
+
+      function renderRecordsTab() {
+        const records = loadRecords();
+        const count = records.length;
+        const avg = count
+          ? Math.round(
+              (records.reduce(function (sum, r) {
+                return sum + Number(r.score || 0);
+              }, 0) /
+                count) *
+                10
+            ) / 10
+          : 0;
+        const totalSpins = records.reduce(function (sum, r) {
+          return sum + Number(r.totalSpins || 0);
+        }, 0);
+        const totalDisco = records.reduce(function (sum, r) {
+          return sum + Number(r.discoCount || 0);
+        }, 0);
+
+        dom.tStatParticipants.textContent = count + " 人次";
+        dom.tStatAvg.textContent = avg + " 分";
+        dom.tStatSpins.textContent = totalSpins + " 圈";
+        dom.tStatDisco.textContent = totalDisco + " 次";
+
+        dom.recordsTbody.innerHTML = "";
+        if (count === 0) {
+          dom.recordsTbody.innerHTML = '<tr><td colspan="7" class="empty-row">目前尚無學生作答紀錄</td></tr>';
+          return;
+        }
+
+        records.forEach(function (rec, idx) {
+          const tr = document.createElement("tr");
+          const values = [
+            rec.name,
+            rec.score + " 分",
+            rec.correctCount + " / " + rec.totalQuestions,
+            rec.totalSpins + " 圈",
+            rec.discoCount + " 次",
+            rec.timestamp
+          ];
+          values.forEach(function (val) {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          const tdAct = document.createElement("td");
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger btn-sm";
+          btnDel.textContent = "刪除";
+          btnDel.addEventListener("click", function () {
+            openConfirmModal("確定要刪除「" + rec.name + "」的這筆作答紀錄嗎？", function () {
+              const updated = loadRecords().filter(function (_, i) {
+                return i !== idx;
+              });
+              saveRecords(updated);
+              renderRecordsTab();
+              showToast("🗑️ 已刪除該筆成績紀錄");
+            });
+          });
+          tdAct.appendChild(btnDel);
+          tr.appendChild(tdAct);
+          dom.recordsTbody.appendChild(tr);
+        });
+      }
+
+      function renderQuestionsTab() {
+        const list = loadQuestions();
+        state.questions = list;
+        dom.qCountLabel.textContent = list.length;
+        dom.questionsList.innerHTML = "";
+
+        if (list.length === 0) {
+          dom.questionsList.innerHTML = '<div class="empty-row">目前題庫為空，請點擊「＋ 新增題目」或「恢復預設題庫」。</div>';
+          return;
+        }
+
+        list.forEach(function (q, idx) {
+          const item = document.createElement("div");
+          item.className = "q-item";
+
+          const body = document.createElement("div");
+          body.className = "q-item-body";
+
+          const title = document.createElement("div");
+          title.className = "q-item-title";
+          title.textContent = "第 " + (idx + 1) + " 題：" + q.question;
+
+          const opts = document.createElement("div");
+          opts.className = "q-item-opts";
+          q.options.forEach(function (opt, oIdx) {
+            const div = document.createElement("div");
+            if (oIdx === Number(q.answer)) {
+              div.className = "is-ans";
+              div.textContent = "✔ " + OPTION_LETTERS[oIdx] + ". " + opt;
+            } else {
+              div.textContent = OPTION_LETTERS[oIdx] + ". " + opt;
+            }
+            opts.appendChild(div);
+          });
+
+          body.appendChild(title);
+          body.appendChild(opts);
+
+          const actions = document.createElement("div");
+          actions.className = "q-item-actions";
+
+          const btnEdit = document.createElement("button");
+          btnEdit.type = "button";
+          btnEdit.className = "btn btn-outline btn-sm";
+          btnEdit.textContent = "編輯";
+          btnEdit.addEventListener("click", function () {
+            openQuestionModal(idx);
+          });
+
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger btn-sm";
+          btnDel.textContent = "刪除";
+          btnDel.addEventListener("click", function () {
+            openConfirmModal("確定要刪除第 " + (idx + 1) + " 題嗎？", function () {
+              const updated = loadQuestions().filter(function (_, i) {
+                return i !== idx;
+              });
+              saveQuestions(updated);
+              renderQuestionsTab();
+              showToast("🗑️ 已刪除題目");
+            });
+          });
+
+          actions.appendChild(btnEdit);
+          actions.appendChild(btnDel);
+
+          item.appendChild(body);
+          item.appendChild(actions);
+          dom.questionsList.appendChild(item);
+        });
+      }
+
+      /* =========================================
+         9. 彈窗控制 (密碼、題目編輯、確認)
+      ========================================= */
+      function openPasswordModal() {
+        dom.teacherPwInput.value = "";
+        dom.pwErrorMsg.classList.remove("visible");
+        dom.teacherPwInput.classList.remove("input-error");
+        dom.modalPassword.classList.add("open");
+        setTimeout(function () {
+          dom.teacherPwInput.focus();
+        }, 60);
+      }
+
+      function closePasswordModal() {
+        dom.modalPassword.classList.remove("open");
+      }
+
+      function verifyTeacherPassword() {
+        if (dom.teacherPwInput.value.trim() === "8888") {
+          SoundEngine.playCorrect();
+          closePasswordModal();
+          clearStageAnimations();
+          renderTeacherDashboard();
+          switchView("teacher");
+          showToast("🔓 歡迎進入教師後台！");
+        } else {
+          SoundEngine.playWrong();
+          dom.pwErrorMsg.classList.add("visible");
+          dom.teacherPwInput.classList.remove("input-error");
+          void dom.teacherPwInput.offsetWidth;
+          dom.teacherPwInput.classList.add("input-error");
+          dom.teacherPwInput.select();
+        }
+      }
+
+      function openQuestionModal(editIndex) {
+        state.editingIndex = typeof editIndex === "number" ? editIndex : -1;
+        dom.qFormError.classList.remove("visible");
+
+        if (state.editingIndex >= 0) {
+          const q = loadQuestions()[state.editingIndex];
+          dom.qModalTitle.textContent = "✏️ 編輯第 " + (state.editingIndex + 1) + " 題";
+          dom.qInputText.value = q.question;
+          dom.qInputA.value = q.options[0] || "";
+          dom.qInputB.value = q.options[1] || "";
+          dom.qInputC.value = q.options[2] || "";
+          dom.qInputD.value = q.options[3] || "";
+          dom.qInputAns.value = String(q.answer);
+        } else {
+          dom.qModalTitle.textContent = "＋ 新增題目";
+          dom.qInputText.value = "";
+          dom.qInputA.value = "";
+          dom.qInputB.value = "";
+          dom.qInputC.value = "";
+          dom.qInputD.value = "";
+          dom.qInputAns.value = "0";
+        }
+        dom.modalQuestion.classList.add("open");
+        setTimeout(function () {
+          dom.qInputText.focus();
+        }, 60);
+      }
+
+      function closeQuestionModal() {
+        dom.modalQuestion.classList.remove("open");
+      }
+
+      function saveQuestionForm() {
+        const text = dom.qInputText.value.trim();
+        const a = dom.qInputA.value.trim();
+        const b = dom.qInputB.value.trim();
+        const c = dom.qInputC.value.trim();
+        const d = dom.qInputD.value.trim();
+        const ans = Number(dom.qInputAns.value);
+
+        if (!text || !a || !b || !c || !d) {
+          dom.qFormError.classList.add("visible");
+          SoundEngine.playWrong();
+          return;
+        }
+
+        const list = loadQuestions();
+        const newObj = { question: text, options: [a, b, c, d], answer: ans };
+        if (state.editingIndex >= 0) {
+          list[state.editingIndex] = newObj;
+          showToast("✅ 題目已更新！");
+        } else {
+          list.push(newObj);
+          showToast("✅ 已新增題目！");
+        }
+        saveQuestions(list);
+        closeQuestionModal();
+        renderQuestionsTab();
+      }
+
+      function openConfirmModal(message, callback) {
+        dom.confirmMessage.textContent = message;
+        state.confirmCallback = callback;
+        dom.modalConfirm.classList.add("open");
+      }
+
+      function closeConfirmModal() {
+        dom.modalConfirm.classList.remove("open");
+        state.confirmCallback = null;
+      }
+
+      /* =========================================
+         10. 事件監聽綁定
+      ========================================= */
+      dom.btnSoundToggle.addEventListener("click", function () {
+        SoundEngine.enabled = !SoundEngine.enabled;
+        dom.btnSoundToggle.textContent = SoundEngine.enabled ? "🔊 音效：開" : "🔇 音效：關";
+        if (!SoundEngine.enabled) {
+          SoundEngine.stopDisco();
+        } else {
+          SoundEngine.playClick();
+        }
+      });
+
+      dom.btnTeacherEntry.addEventListener("click", function () {
+        SoundEngine.playClick();
+        openPasswordModal();
+      });
+
+      dom.btnBackStudent.addEventListener("click", function () {
+        SoundEngine.playClick();
+        clearStageAnimations();
+        switchView("entry");
+      });
+
+      dom.btnStartGame.addEventListener("click", startGame);
+      dom.nameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") startGame();
+      });
+      dom.nameInput.addEventListener("input", function () {
+        if (dom.nameInput.value.trim()) {
+          dom.entryWarning.classList.remove("visible");
+          dom.nameInput.classList.remove("input-error");
+        }
+      });
+
+      dom.btnNextQuestion.addEventListener("click", function () {
+        if (state.isDiscoRunning) return;
+        SoundEngine.playClick();
+        if (state.currentIndex >= state.questions.length - 1) {
+          finishGame();
+        } else {
+          state.currentIndex += 1;
+          renderQuestion();
+        }
+      });
+
+      dom.btnPlayAgain.addEventListener("click", function () {
+        dom.nameInput.value = state.studentName;
+        startGame();
+      });
+
+      dom.btnSwitchStudent.addEventListener("click", function () {
+        SoundEngine.playClick();
+        clearStageAnimations();
+        dom.nameInput.value = "";
+        dom.entryWarning.classList.remove("visible");
+        switchView("entry");
+        dom.nameInput.focus();
+      });
+
+      // 教師分頁切換
+      dom.tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          SoundEngine.playClick();
+          const target = btn.getAttribute("data-tab");
+          dom.tabBtns.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          dom.tabRecords.classList.toggle("active", target === "records");
+          dom.tabQuestions.classList.toggle("active", target === "questions");
+        });
+      });
+
+      // 匯出 CSV 成績單 (UTF-8 BOM)
+      dom.btnExportCsv.addEventListener("click", function () {
+        const records = loadRecords();
+        if (records.length === 0) {
+          showToast("⚠️ 目前尚無成績紀錄可供匯出");
+          return;
+        }
+        const headers = ["學生姓名", "得分", "答對題數", "總題數", "機械人累計旋轉次數", "迪斯可熱舞次數", "完成時間"];
+        const rows = records.map(function (r) {
+          return [
+            '"' + String(r.name).replace(/"/g, '""') + '"',
+            r.score,
+            r.correctCount,
+            r.totalQuestions,
+            r.totalSpins,
+            r.discoCount,
+            '"' + String(r.timestamp).replace(/"/g, '""') + '"'
+          ].join(",");
+        });
+        const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+        try {
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "MakeCode編程問答大挑戰_成績單.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("📥 已匯出 MakeCode編程問答大挑戰_成績單.csv");
+        } catch (e) {
+          showToast("⚠️ 此預覽環境不支援檔案下載");
+        }
+      });
+
+      dom.btnClearRecords.addEventListener("click", function () {
+        openConfirmModal("確定要清除所有學生成績紀錄嗎？此操作無法復原。", function () {
+          saveRecords([]);
+          renderRecordsTab();
+          showToast("🗑️ 已清除所有成績紀錄");
+        });
+      });
+
+      dom.btnAddQuestion.addEventListener("click", function () {
+        SoundEngine.playClick();
+        openQuestionModal(-1);
+      });
+
+      dom.btnResetQuestions.addEventListener("click", function () {
+        openConfirmModal("確定要恢復預設的 8 題 MakeCode 題庫嗎？現有自訂題目將會被覆蓋。", function () {
+          saveQuestions(cloneDefaultQuestions());
+          renderQuestionsTab();
+          showToast("♻️ 已恢復預設 8 題 MakeCode 題庫");
+        });
+      });
+
+      // 密碼彈窗事件
+      dom.btnPwCancel.addEventListener("click", closePasswordModal);
+      dom.btnPwConfirm.addEventListener("click", verifyTeacherPassword);
+      dom.teacherPwInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") verifyTeacherPassword();
+      });
+
+      // 題目彈窗事件
+      dom.btnQCancel.addEventListener("click", closeQuestionModal);
+      dom.btnQSave.addEventListener("click", saveQuestionForm);
+
+      // 確認彈窗事件
+      dom.btnConfirmCancel.addEventListener("click", closeConfirmModal);
+      dom.btnConfirmOk.addEventListener("click", function () {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+      });
+    });
+  </script>
+</body>
+</html>
